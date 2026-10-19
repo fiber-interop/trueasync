@@ -1,0 +1,3 @@
+#!/bin/sh
+# Run a PHP script with TrueAsync PHP (Docker image), mounting the current dir.
+exec docker run --rm -i --network host -v "$PWD":/w -w /w trueasync/php-true-async:${TA_TAG:-latest} php -d xdebug.mode=off -d zend.assertions=1 "$@"

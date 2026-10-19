@@ -1,0 +1,3 @@
+#!/bin/sh
+# Like ta, but with XDEBUG_MODE=off in the environment so child php processes (the conformance runner) inherit it.
+exec docker run --rm -i --network host -e XDEBUG_MODE=off -v "$PWD":/w -w /w trueasync/php-true-async:${TA_TAG:-latest} "$@"

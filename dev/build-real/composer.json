@@ -1,0 +1,8 @@
+{
+    "name": "local/trueasync-real",
+    "repositories": [
+        {"type": "path", "url": "../..", "options": {"symlink": false, "exclude": ["dev"], "versions": {"fiber-interop/trueasync": "0.3.99"}}}
+    ],
+    "require": {"fiber-interop/api": "^0.3", "fiber-interop/trueasync": "0.3.99"},
+    "minimum-stability": "dev", "prefer-stable": true
+}
