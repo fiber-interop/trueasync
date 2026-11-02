@@ -23,6 +23,7 @@ extension is loaded.
 | `await_all` / `await_any` | built on `await` over the tasks |
 | `sleep()` | `Async\delay()` (whole milliseconds) |
 | `readable()` / `writable()` | cooperative `stream_select()` |
+| `cancel($task, $reason)` | `Coroutine::cancel(new AsyncCancellation(..., previous: $reason))`: the coroutine's current `delay()`, `await()` or `stream_select()` wakes within the loop iteration, and the adapter rethrows `$reason` itself (`AsyncCancellation` only accepts its own type, so the reason travels as its previous exception) |
 | `run($f)` | runs `$f` in the main coroutine and waits for it |
 
 ## Known differences

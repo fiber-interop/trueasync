@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace FiberInterop\TrueAsync;
 
+use Async\AsyncCancellation;
 use Async\Coroutine;
 use Async\Future;
 use Async\FutureState;
@@ -72,6 +73,23 @@ final class Adapter implements \fiber\Adapter
         });
     }
 
+    /**
+     * Coroutine::cancel() takes an Async\AsyncCancellation, so the reason travels as its previous exception; the
+     * waits below unwrap it (reason()) and throw the reason itself.
+     */
+    public function cancel(object $task, \fiber\CancelledException $reason): void
+    {
+        if ($task instanceof Coroutine) {
+            $task->cancel(new AsyncCancellation('Cancelled by fiber\\cancel()', 0, $reason));
+        }
+    }
+
+    /** The fiber\ reason inside a cancel() wake-up, or $e itself. */
+    private static function reason(\Throwable $e): \Throwable
+    {
+        return $e instanceof AsyncCancellation && $e->getPrevious() instanceof \fiber\CancelledException ? $e->getPrevious() : $e;
+    }
+
     public function canAwait(object $o): bool
     {
         return $o instanceof Coroutine || \method_exists($o, 'then');
@@ -109,6 +127,8 @@ final class Adapter implements \fiber\Adapter
     {
         try {
             \Async\delay(\max(0, (int) \round($seconds * 1000)));
+        } catch (AsyncCancellation $e) {
+            throw self::reason($e);
         } finally {
             self::activate();
         }
@@ -147,6 +167,8 @@ final class Adapter implements \fiber\Adapter
                     throw new Timeout(\sprintf('Timed out after %.3fs', $timeout));
                 }
             }
+        } catch (AsyncCancellation $e) {
+            throw self::reason($e);
         } finally {
             self::activate();
         }
@@ -161,7 +183,9 @@ final class Adapter implements \fiber\Adapter
             if ($e->getPrevious() instanceof \Async\TimeoutException) {
                 throw new Timeout(\sprintf('Timed out after %.3fs', $timeout));
             }
-            throw $e;
+            throw self::reason($e);
+        } catch (AsyncCancellation $e) {
+            throw self::reason($e);
         } finally {
             self::activate();
         }
