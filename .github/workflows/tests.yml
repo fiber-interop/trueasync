@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # composer.json requires PHP ^8.6, which only the TrueAsync build provides; install with the
       # runner's PHP and run the tests inside the TrueAsync image (see bin/tac).
